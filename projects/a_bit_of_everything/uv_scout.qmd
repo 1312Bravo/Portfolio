@@ -142,6 +142,35 @@ Across this six-hour outing, the forecast UV Index ranges from 2.0 to 9.1 and av
 
 UV Scout connects those changing levels to timed guidance. It recommends sun protection from 8:00 AM, when the UV Index first reaches 3, and extra care during the final two hours, when the UV Index is 8 or higher. The steps include applying sunscreen before the first UV 3+ period, covering exposed skin, protecting the eyes, seeking shade, and limiting direct sun during the strongest hours.
 
+### How UV Scout turns data into decisions
+
+#### How outing UV guidance is formed?
+
+#### How does the Daily view group UV levels across the day?
+
+UV Scout first puts the available daylight intervals with positive UV in time order. It then considers possible ways to split them into four consecutive, non-empty groups. For each possible split, we calculate the duration-weighted average UV for every group:
+
+$$
+\bar{u}_g =
+\frac{\sum_{i \in g} d_i u_i}
+     {\sum_{i \in g} d_i}
+$$
+
+Here, $g$ identifies one of the four groups, and $i$ identifies a forecast interval within that group. The value $u_i$ is the forecast UV for the interval, and $d_i$ is its duration in hours. Most intervals last one hour. If sunrise, sunset, or the selected time range cuts through an interval, only the part within the range counts.
+
+Next, we measure how much the values in each group differ from its average. We square each difference, weight it by the interval's duration, and add the results across all four groups:
+
+$$
+J =
+\sum_{g=1}^{4}
+\sum_{i \in g}
+d_i (u_i - \bar{u}_g)^2
+$$
+
+The app chooses the boundaries that give the smallest total, $J$. This favors groups where the hourly UV values stay close to their group average. The periods can have different lengths because their boundaries follow the pattern in the forecast. UV Scout uses dynamic programming to find the best set of boundaries across all four groups, minimizing the total variation for the whole day.
+
+Once the groups are formed, the table shows each period’s local time range, maximum UV, start and end UV values, and the UV category for its displayed maximum. These UV values are hourly forecast means, not instantaneous readings. The starting value shown in a group can be the hourly value labelled at its starting boundary, which represents the preceding hour. This boundary value can affect the displayed maximum and category, but the group calculation uses only intervals assigned to that group.
+
 ### Limitations
 
 UV Scout currently **ties an outing to one selected location**. That gives us a forecast for a specific point, while outdoor activities can take us across a wider area. UV and weather conditions may vary along the way, but the outing summary continues to use the location we selected. This matters most when an outing covers a longer distance or moves through different areas. In those cases, the conditions at the selected location may not represent what we encounter throughout the route.
