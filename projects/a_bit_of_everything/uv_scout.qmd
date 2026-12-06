@@ -116,6 +116,12 @@ The summary also brings in other weather variables as a context for the same loc
 We have added **air quality** as another part of the picture. UV Outlook shows the latest European AQI estimate for the selected location, while Plan an Outing summarizes the expected AQI across the chosen time window, including its time-weighted average, peak, and category-based guidance. That gives us another environmental factor to consider alongside the UV Index and weather.
 :::
 
+::: {.post-note}
+<div class="note-label">Note | December 2026 | Daily UV outlook</div>
+
+We have added a **Daily view** to UV Outlook. It summarizes how UV levels change through the day, and connects them to practical sun protection guidance. This helps us consider when to head out before setting a specific outing time.
+:::
+
 The summary and recommendations are intended to **support planning**. They don't take into account an individual's UV exposure, their personal health risk, skin sensitivity or shade along a route, so its guidance isn't tailored to those conditions.
 
 #### An outing example in Cape Town
