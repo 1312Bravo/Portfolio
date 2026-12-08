@@ -146,6 +146,59 @@ UV Scout connects those changing levels to timed guidance. It recommends sun pro
 
 #### How outing UV guidance is formed?
 
+Once we have the UV forecast for an outing, we need to turn those values into useful guidance. We summarize how UV is expected to change during the outing and compare the forecast values with predefined thresholds to identify periods when sun protection or extra care is recommended. We then select the relevant text templates and fill them with the calculated values and times.
+
+The process follows these steps:
+
+```text
+Hourly UV forecast + selected location and outing window
+                         ↓
+summarizeOutingForecast()
+Calculate UV summary facts in memory
+                         ↓
+getUvScoutInsight()
+Apply thresholds and guidance rules
+uvScoutRecommendationRules.json
+Select detailed guidance messages
+uvScoutInsight.json
+                         ↓
+getOutingUvBrief()
+Format the summary and guidance for display
+uvGuidanceBrief.json
+                         ↓
+UV guidance | UV breakdown | Protection steps
+```
+
+
+
+First, the algorithm prepares the **facts** for the selected outing: average UV, highest and lowest values, their timing, and how long different UV conditions are expected to last. These results become the inputs for the guidance.
+
+The rules are defined in `uvScoutRecommendationRules.json`. They describe the conditions used to select the advice, including the UV thresholds and additional context checks. For example, the protection logic identifies periods where UV reaches 3 or higher, with extra care highlighted at 8 and above. Consecutive intervals meeting the same condition are combined into time periods.
+
+The wording is maintained separately. `uvScoutInsight.json` contains the main message definitions, while `uvGuidanceBrief.json` provides templates for the compact wording currently displayed. These templates contain placeholders that are replaced with calculated values. For example:
+
+```text
+Template:
+"{periods} (UV 3+, about {duration} total)."
+
+Calculated values:
+periods  = "9 AM-noon"
+duration = "3 hours"
+
+Displayed text:
+"9 AM-noon (UV 3+, about 3 hours total)."
+```
+
+The functions connect these pieces. `getUvScoutInsight()` applies the protection logic and assembles the relevant advice. `getOutingUvBrief()` uses that result and the calculated forecast facts to prepare the shorter messages for the interface.
+
+This produces three connected outputs:
+
+- **UV guidance:** an overview of expected UV levels and the periods when different protection measures apply.
+- **UV breakdown:** calculated facts about the forecast, such as the highest and lowest UV, their timing, and duration.
+- **Protection steps:** the practical actions selected by the rules, presented with the relevant outing times.
+
+Keeping the calculations, rules, and wording separate lets us refine how the guidance reads while preserving the logic behind it.
+
 #### How does the Daily view group UV levels across the day?
 
 We start with the available hourly UV forecast for daylight. Each value represents the expected average UV Index for one forecast time interval, which normally covers one hour. We leave out intervals with a UV value of zero and arrange the remaining hours from earliest to latest. 
