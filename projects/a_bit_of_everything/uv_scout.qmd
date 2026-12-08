@@ -148,7 +148,11 @@ UV Scout connects those changing levels to timed guidance. It recommends sun pro
 
 #### How does the Daily view group UV levels across the day?
 
-UV Scout first puts the available daylight intervals with positive UV in time order. It then considers possible ways to split them into four consecutive, non-empty groups. For each possible split, we calculate the duration-weighted average UV for every group:
+We start with the available hourly UV forecast for daylight. Each value represents the expected average UV Index for one forecast time interval, which normally covers one hour. We leave out intervals with a UV value of zero and arrange the remaining hours from earliest to latest. 
+
+To divide them into four consecutive groups, we need to place three boundaries between them. Each group must contain at least one forecast hour. If we have $n$ remaining forecast hours, there are $n-1$ places between them where we could put a boundary. There are $\binom{n-1}{3}$ possible divisions.
+
+We want hours with similar UV values to stay together. For any proposed group of consecutive hours, we define its average UV $\bar{u}_g$ as a duration-weighted mean, so each forecast hour contributes according to how much of it falls within the selected daylight period:
 
 $$
 \bar{u}_g =
@@ -156,9 +160,9 @@ $$
      {\sum_{i \in g} d_i}
 $$
 
-Here, $g$ identifies one of the four groups, and $i$ identifies a forecast interval within that group. The value $u_i$ is the forecast UV for the interval, and $d_i$ is its duration in hours. Most intervals last one hour. If sunrise, sunset, or the selected time range cuts through an interval, only the part within the range counts.
+Here, $g$ identifies a group and $i$ an interval within it. The value $u_i$ is that interval's hourly average UV, and $d_i$ is its duration in hours. Most intervals last one hour. If sunrise, sunset, or the start of "Rest of today" cuts through an hour, only the part within the selected daylight range counts.
 
-Next, we measure how much the values in each group differ from its average. We square each difference, weight it by the interval's duration, and add the results across all four groups:
+Next, we give that division a score. We measure how far each UV value is from its group's average, square the difference, weight it by the interval's duration, and add the results across all four groups:
 
 $$
 J =
@@ -167,9 +171,42 @@ J =
 d_i (u_i - \bar{u}_g)^2
 $$
 
-The app chooses the boundaries that give the smallest total, $J$. This favors groups where the hourly UV values stay close to their group average. The periods can have different lengths because their boundaries follow the pattern in the forecast. UV Scout uses dynamic programming to find the best set of boundaries across all four groups, minimizing the total variation for the whole day.
+Here, $J$ is the total score for one division. The smaller $J$ is, the UV values within the groups stay closer to their respective averages, so the more similar the UV values are within the four groups.
 
-Once the groups are formed, the table shows each period’s local time range, maximum UV, start and end UV values, and the UV category for its displayed maximum. These UV values are hourly forecast means, not instantaneous readings. The starting value shown in a group can be the hourly value labelled at its starting boundary, which represents the preceding hour. This boundary value can affect the displayed maximum and category, but the group calculation uses only intervals assigned to that group.
+To find the lowest total score, the algorithm builds the solution in stages. It moves through the intervals from earliest to latest and records the boundaries and the score, for the division of intervals that produce the lowest score. This is done for each possible number of groups (1 to 4), from lowest to highest.
+
+1. **One group:** Starting with the first interval, extend the group one interval at a time. Calculate the score for each stretch, treating it as one group, and save each score.
+2. **Two groups:** For each stretch with at least two intervals, try each possible boundary. Add the saved score for the first group to the score for the second group. Keep the lowest total and save the boundary that produced it.
+3. **Three and four groups:** Repeat the process. To make three groups, try possible starting points for the third group. Add its score to the best two-group score saved for the earlier hours, and keep the lowest total and its boundaries. Then do the same for four groups, using the saved three-group scores.
+4. **Final boundaries:** Once the full forecast has a best-scoring division into four groups, work backwards through the saved choices, to recover the three cut points.
+
+```text
+# Save the score for each starting stretch treated as one group.
+for end = 1 to n:
+    best[1, end] = group_score(hours[1:end])
+
+# Build the best divisions into two, three, then four groups.
+for group_count = 2 to 4:
+    for end = group_count to n:
+        best[group_count, end] = infinity
+
+        # Try each possible boundary before the last group.
+        for split = group_count - 1 to end - 1:
+            earlier_score = best[group_count - 1, split]
+            last_group_score = group_score(hours[split + 1:end])
+            total = earlier_score + last_group_score
+
+            # Save the lowest score and the boundary that produced it.
+            if total < best[group_count, end]:
+                best[group_count, end] = total
+                boundary[group_count, end] = split
+
+# Recover the final groups.
+start at boundary[4, n]
+follow the saved boundaries backwards to find the three cut points
+```
+
+Saving the best result for each stretch and group count lets the algorithm reuse earlier work as it adds groups. It still compares possible boundaries for each new group, but it does not have to rebuild every earlier grouping from scratch as it reuses the saved score for the hours before that group. This approach is called **dynamic programming**. The resulting groups can have different lengths because their boundaries follow the UV pattern in the forecast.
 
 ### Limitations
 
