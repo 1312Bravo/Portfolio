@@ -144,68 +144,165 @@ UV Scout connects those changing levels to timed guidance. It recommends sun pro
 
 ### How UV Scout turns data into decisions
 
-#### How outing UV guidance is formed?
+#### How is outing UV guidance formed?
 
-Once we have the UV forecast for an outing, we need to turn those values into useful guidance. We summarize how UV is expected to change during the outing and compare the forecast values with predefined thresholds to identify periods when sun protection or extra care is recommended. We then select the relevant text templates and fill them with the calculated values and times.
+To turn the hourly UV forecast into the final **outing recommendations**, the app works through a series of calculations, rule checks, and message templates. It summarizes the forecast across the planned time window, applies guidance rules to the resulting UV profile, and fills the matching message templates with the calculated values and times.
 
 The process follows these steps:
 
 ```text
-Hourly UV forecast + selected location and outing window
+Hourly UV forecast for the selected location and outing window
                          ↓
 summarizeOutingForecast()
-Calculate UV summary facts in memory
+└─ Calculates the UV summary for the outing
                          ↓
 getUvScoutInsight()
-Apply thresholds and guidance rules
-uvScoutRecommendationRules.json
-Select detailed guidance messages
-uvScoutInsight.json
+├─ Applies thresholds and guidance rules from
+│  └─ uvScoutRecommendationRules.json
+└─ Selects matching detailed messages from
+   └─ uvScoutInsight.json
                          ↓
 getOutingUvBrief()
-Format the summary and guidance for display
-uvGuidanceBrief.json
+└─ Formats the outing summary and selected guidance for display
+   └─ Uses brief templates from uvGuidanceBrief.json
                          ↓
 UV guidance | UV breakdown | Protection steps
 ```
 
-
-
-First, the algorithm prepares the **facts** for the selected outing: average UV, highest and lowest values, their timing, and how long different UV conditions are expected to last. These results become the inputs for the guidance.
-
-The rules are defined in `uvScoutRecommendationRules.json`. They describe the conditions used to select the advice, including the UV thresholds and additional context checks. For example, the protection logic identifies periods where UV reaches 3 or higher, with extra care highlighted at 8 and above. Consecutive intervals meeting the same condition are combined into time periods.
-
-The wording is maintained separately. `uvScoutInsight.json` contains the main message definitions, while `uvGuidanceBrief.json` provides templates for the compact wording currently displayed. These templates contain placeholders that are replaced with calculated values. For example:
+The `UV forecast` is a time-ordered sequence of hourly values. Each value represents the expected average UV Index for that hour. For example:
 
 ```text
-Template:
-"{periods} (UV 3+, about {duration} total)."
-
-Calculated values:
-periods  = "9 AM-noon"
-duration = "3 hours"
-
-Displayed text:
-"9 AM-noon (UV 3+, about 3 hours total)."
+Forecast interval   UV Index
+07:00-08:00         2.0
+08:00-09:00         4.0
+09:00-10:00         6.0
+10:00-11:00         7.6
 ```
 
-The functions connect these pieces. `getUvScoutInsight()` applies the protection logic and assembles the relevant advice. `getOutingUvBrief()` uses that result and the calculated forecast facts to prepare the shorter messages for the interface.
+The planned outing window tells `summarizeOutingForecast()` which forecast intervals to use. It returns a structured summary for the next step. `getUvScoutInsight()` then derives the UV breakdown and applies the guidance rules.
 
-This produces three connected outputs:
+At this stage, `getUvScoutInsight()` checks each covered hourly value against the thresholds and combines consecutive intervals in the same range into a period. Those periods show when protection or extra care applies and give the recommendations their timing. The UV ranges and guidance triggers are defined in `uvScoutRecommendationRules.json`. In the file excerpts below, `...` marks omitted entries.
 
-- **UV guidance:** an overview of expected UV levels and the periods when different protection measures apply.
-- **UV breakdown:** calculated facts about the forecast, such as the highest and lowest UV, their timing, and duration.
-- **Protection steps:** the practical actions selected by the rules, presented with the relevant outing times.
+```json
+{
+  "uvBands": [
+    { "key": "below-3", "minimumUvInclusive": 0, "maximumUvExclusive": 3 },
+    { "key": "3-to-8", "minimumUvInclusive": 3, "maximumUvExclusive": 8 },
+    ...
+  ],
+  "guidanceTriggers": {
+    "elevatedBandKey": "3-to-8",
+    "extraAttentionBandKey": "8-plus",
+    ...
+  },
+  ...
+}
+```
 
-Keeping the calculations, rules, and wording separate lets us refine how the guidance reads while preserving the logic behind it.
+That file also contains rules for how forecast coverage and other contextual conditions affect the guidance.
+
+```text
+Compare each hourly value with the UV thresholds:
+07:00-08:00   2.0   below 3
+08:00-09:00   4.0   3 to below 8
+09:00-10:00   6.0   3 to below 8
+10:00-11:00   7.6   3 to below 8
+```
+
+```text
+Combine consecutive hours in the same range:
+Below 3:       07:00-08:00, 1 hour
+3 to below 8:  08:00-11:00, 3 hours
+8 or higher:   none
+```
+
+```text
+UV summary:
+Average UV: 4.9
+Lowest UV: 2.0, during 07:00-08:00
+Highest UV: 7.6, during 10:00-11:00
+Forecast coverage: 4 of 4 hours
+```
+
+The rules determine which messages apply. The function uses the results of these checks to choose a message key. For example, when the first UV 3+ period begins after the outing starts, it selects `sunscreenLater`. Their detailed wording is stored in `uvScoutInsight.json`.
+
+```json
+{
+  "actionMessages": {
+    "sunscreenLater": "The first forecast UV 3+ period begins at {start}. Apply broad-spectrum SPF 30+ sunscreen generously to uncovered skin.",
+    ...
+  },
+  ...
+}
+```
+
+`getUvScoutInsight()` produces the detailed guidance and selected actions. `getOutingUvBrief()` uses those actions and the forecast facts to build the compact display text from a separate set of templates in `uvGuidanceBrief.json`. These templates produce all three parts: **UV guidance**, **UV breakdown**, and **Protection steps**. The following excerpts show how each is built.
+
+For **UV guidance**, the `opening` templates describe the outing's UV profile, while `timing` connects each UV range to its protection advice.
+
+```json
+{
+  "opening": {
+    "profile": "{minimumUv}–{peakUv}, average {averageUv}, peak category {category}.",
+    ...
+  },
+  "timing": {
+    "below-3": "Around {start}–{end}: UV below 3. For most people, no extra sun protection is needed.",
+    "3-to-8": "Around {start}–{end}: UV 3 to below 8. Cover skin, protect eyes, use shade, and apply SPF 30+ to uncovered skin.",
+    ...
+  },
+  ...
+}
+```
+
+For **UV breakdown**, the `breakdown` templates describe the calculated facts, including the first and last UV values, the extremes, and their durations.
+
+```json
+{
+  "breakdown": {
+    "startEndAverage": {
+      "title": "First and last UV",
+      "text": "{startUv} → {endUv}, average {averageUv}."
+    },
+    "highest": {
+      "title": "Peak UV",
+      "text": "{periods} (UV {uv}, about {duration} total)."
+    },
+    ...
+  },
+  ...
+}
+```
+
+For **Protection steps**, the `protection` templates supply the timing, while `actions` supplies the compact instructions. The selected action text fills `{action}`.
+
+```json
+{
+  "protection": {
+    "sunscreenLater": "Before the first UV 3+ period at {start}, {action}",
+    "elevated": "{periods} (UV 3+, about {duration} total).",
+    ...
+  },
+  "actions": {
+    "sunscreen": "Apply broad-spectrum SPF 30+ generously to uncovered skin.",
+    "clothing": "Cover exposed skin. Wear a broad-brimmed hat and UV-protective sunglasses. Use shade.",
+    ...
+  },
+  ...
+}
+```
+
+Keeping the forecast calculations, decision rules, and wording in separate parts makes it easier to refine the advice while preserving the logic that selects it.
 
 #### How does the Daily view group UV levels across the day?
 
+The Daily view brings the day's UV outlook together in four consecutive time groups. To make each group representative of its part of the day, we choose the boundaries so that **similar UV values stay together**, allowing the groups to have different lengths.
+
 We start with the available hourly UV forecast for daylight. Each value represents the expected average UV Index for one forecast time interval, which normally covers one hour. We leave out intervals with a UV value of zero and arrange the remaining hours from earliest to latest. 
 
-To divide them into four consecutive groups, we need to place three boundaries between them. Each group must contain at least one forecast hour. If we have $n$ remaining forecast hours, there are $n-1$ places between them where we could put a boundary. There are $\binom{n-1}{3}$ possible divisions.
+To **divide them into four consecutive groups**, we need to place three boundaries between them. Each group must contain at least one forecast hour. If we have $n$ remaining forecast hours, there are $n-1$ places between them where we could put a boundary. There are $\binom{n-1}{3}$ possible divisions.
 
-We want hours with similar UV values to stay together. For any proposed group of consecutive hours, we define its average UV $\bar{u}_g$ as a duration-weighted mean, so each forecast hour contributes according to how much of it falls within the selected daylight period:
+We want hours with similar UV values to stay together. For any proposed group of consecutive hours, we define its **average UV** $\bar{u}_g$ as a duration-weighted mean, so each forecast hour contributes according to how much of it falls within the selected daylight period:
 
 $$
 \bar{u}_g =
@@ -224,9 +321,9 @@ J =
 d_i (u_i - \bar{u}_g)^2
 $$
 
-Here, $J$ is the total score for one division. The smaller $J$ is, the UV values within the groups stay closer to their respective averages, so the more similar the UV values are within the four groups.
+Here, $J$ is the **total score for one division**. The smaller $J$ is, the UV values within the groups stay closer to their respective averages, so the more similar the UV values are within the four groups.
 
-To find the lowest total score, the algorithm builds the solution in stages. It moves through the intervals from earliest to latest and records the boundaries and the score, for the division of intervals that produce the lowest score. This is done for each possible number of groups (1 to 4), from lowest to highest.
+To **find the lowest total score**, the algorithm builds the solution in stages. It moves through the intervals from earliest to latest and records the boundaries and the score, for the division of intervals that produce the lowest score. This is done for each possible number of groups (1 to 4), from lowest to highest.
 
 1. **One group:** Starting with the first interval, extend the group one interval at a time. Calculate the score for each stretch, treating it as one group, and save each score.
 2. **Two groups:** For each stretch with at least two intervals, try each possible boundary. Add the saved score for the first group to the score for the second group. Keep the lowest total and save the boundary that produced it.
