@@ -610,6 +610,12 @@ h2 {
     margin-bottom: 1.05rem;
 }
 
+/* Allow code blocks to use a transparent background where needed. */
+.transparent-code-background,
+.transparent-code-background pre {
+    background-color: transparent !important;
+}
+
 /* 
 quarto preview     
 quarto publish gh-pages

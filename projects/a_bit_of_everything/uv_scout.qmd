@@ -183,7 +183,7 @@ The planned outing window tells `summarizeOutingForecast()` which forecast inter
 
 At this stage, `getUvScoutInsight()` checks each covered hourly value against the thresholds and combines consecutive intervals in the same range into a period. Those periods show when protection or extra care applies and give the recommendations their timing. The UV ranges and guidance triggers are defined in `uvScoutRecommendationRules.json`. In the file excerpts below, `...` marks omitted entries.
 
-```json
+```{.json .transparent-code-background}
 {
   "uvBands": [
     { "key": "below-3", "minimumUvInclusive": 0, "maximumUvExclusive": 3 },
@@ -226,7 +226,7 @@ Forecast coverage: 4 of 4 hours
 
 The rules determine which messages apply. The function uses the results of these checks to choose a message key. For example, when the first UV 3+ period begins after the outing starts, it selects `sunscreenLater`. Their detailed wording is stored in `uvScoutInsight.json`.
 
-```json
+```{.json .transparent-code-background}
 {
   "actionMessages": {
     "sunscreenLater": "The first forecast UV 3+ period begins at {start}. Apply broad-spectrum SPF 30+ sunscreen generously to uncovered skin.",
@@ -240,7 +240,7 @@ The rules determine which messages apply. The function uses the results of these
 
 For **UV guidance**, the `opening` templates describe the outing's UV profile, while `timing` connects each UV range to its protection advice.
 
-```json
+```{.json .transparent-code-background}
 {
   "opening": {
     "profile": "{minimumUv}–{peakUv}, average {averageUv}, peak category {category}.",
@@ -257,7 +257,7 @@ For **UV guidance**, the `opening` templates describe the outing's UV profile, w
 
 For **UV breakdown**, the `breakdown` templates describe the calculated facts, including the first and last UV values, the extremes, and their durations.
 
-```json
+```{.json .transparent-code-background}
 {
   "breakdown": {
     "startEndAverage": {
@@ -276,7 +276,7 @@ For **UV breakdown**, the `breakdown` templates describe the calculated facts, i
 
 For **Protection steps**, the `protection` templates supply the timing, while `actions` supplies the compact instructions. The selected action text fills `{action}`.
 
-```json
+```{.json .transparent-code-background}
 {
   "protection": {
     "sunscreenLater": "Before the first UV 3+ period at {start}, {action}",
