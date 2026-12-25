@@ -78,7 +78,7 @@ For coordinates chosen on the map or device, [BigDataCloud's reverse-geocoding s
 
 #### Weather forecast
 
-Once a location is selected, UV Scout requests its **forecast** from the [Open-Meteo Forecast API](https://open-meteo.com/en/docs). The response includes current and hourly **UV Index** values, along with **temperature**, **cloud cover**, **precipitation**, **wind**, and the location's **time zone**. The app requests a forecast covering the next two days, so the same source can support both a look at current conditions and a near-term planned outing.
+Once a location is selected, UV Scout requests its **forecast** from the [Open-Meteo Forecast API](https://open-meteo.com/en/docs). The response includes current and hourly **UV Index** values, along with **temperature**, **cloud cover**, **precipitation**, **wind**, and the location's **time zone**. The app requests a forecast covering the next three days, so the same source can support both a look at current conditions and a near-term planned outing.
 
 When UV Scout sends our coordinates to Open-Meteo, the API matches them to a suitable nearby forecast grid cell and returns the forecast for that area. The returned coordinates mark the cell's centre, which may be a few kilometres from the selected point, so the forecast represents **nearby conditions** rather than the exact spot. Its spatial detail varies by location and forecast period: some regional models have grid spacing around 1-2 km, while global models are around 9-11 km. ([Open-Meteo API documentation](https://open-meteo.com/en/docs))
 
