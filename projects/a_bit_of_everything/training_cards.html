@@ -203,10 +203,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="saved_files/training_cards/runner-deck-mark.png" class="img-fluid figure-img" width="180"></p>
-<figcaption>Run Companion Deck runner-card mark</figcaption>
+<figcaption>Run Companion Deck logo</figcaption>
 </figure>
 </div>
-<p>To explore the cards, we prepared a first, mostly static web app for the structured library. It gives us a simple way to browse and explore the training cards while we continue developing the larger system behind them. We named the app <strong>Run Companion Deck</strong>.</p>
+<p>To explore and use the cards in our own training, we prepared a web app called <strong>Run Companion Deck</strong>. It lets us browse the library, build training blocks, and organize them into a personal training plan while we continue developing the larger system behind it.</p>
+<p>Our plan and reusable blocks are saved in the browser where we create them. They stay on that device and in that browser profile, without syncing across devices or profiles. Clearing the site’s browser data removes them.</p>
 <div class="app-link">
 <p><span class="app-link-arrow" aria-hidden="true">→</span> <a href="https://run-companion-deck.netlify.app/" target="_blank"> <strong>Open the Run Companion Deck</strong> <span class="app-link-external" aria-hidden="true">↗</span> </a></p>
 </div>
@@ -718,7 +719,7 @@ Publish the updated interface</code></pre>
 │   ├── json_store.py                 # JSON storage and validation
 │   ├── cloud_store.py                # Cloud-library synchronization
 │   └── scripts/                      # Authoring, cache, and upload workflows
-├── user_interface/                   # Card browsing, filtering, and pathway exploration
+├── user_interface/                   # Card exploration, planning, and browser storage
 ├── tests/                            # Checks for storage and library behaviour
 ├── notes/                            # Durable project and workflow documentation
 └── archive/                          # Retired experiments outside the active system
@@ -739,7 +740,7 @@ This sketch shows the project structure when this post was written. It may chang
 <section id="run-companion-deck-1" class="level3">
 <h3 class="anchored" data-anchor-id="run-companion-deck-1">Run Companion Deck</h3>
 <p>To really use the cards, we built a first <strong>interface</strong> for the library.</p>
-<p>This is the current version of the system. It is still mainly a browsing and exploration tool rather than a complete training platform. The larger goal is to develop it further so it can help us make training decisions and use the card library more actively in our own training.</p>
+<p>This is the current version of the system. It combines card browsing and exploration with tools for building and keeping a personal training plan. While there is still room to grow, the app already gives us a practical way to explore the card library and use it in our own training.</p>
 <p>The current version allows us to:</p>
 <ul>
 <li>browse and search cards across the different planning levels</li>
@@ -748,9 +749,11 @@ This sketch shows the project structure when this post was written. It may chang
 <li>explore coaching philosophy profiles and their source material</li>
 <li>move through the Macro-to-Session hierarchy and follow related card connections</li>
 <li>inspect available session options and training pathways</li>
+<li>arrange cards into dated training blocks and sessions, review the plan and mark sessions as completed</li>
+<li>build a reusable block before choosing where to place it in the plan</li>
 </ul>
 <p><a href="https://run-companion-deck.netlify.app/">Open Run Companion Deck</a></p>
-<p>This gives us a first usable interface for the structured library. Future development can move the system beyond browsing by adding more practical training support and making it more useful for everyday decision-making.</p>
+<p>This gives us a usable interface for both exploring the structured library and planning with it. Future development can build on this with more practical training support and make it more useful for everyday decision-making.</p>
 <div class="project-link-container">
     <i class="fab fa-github"></i>
     <span> You can find the full
