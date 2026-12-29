@@ -13,7 +13,7 @@ title: "When Training Becomes a Deck of Cards - Run Companion Deck"
 ::: {.post-summary}
 #### Run Companion Deck
 
-![Run Companion Deck logo](saved_files/training_cards/runner-deck-mark.png){fig-align="center" width="180"}
+![Run Companion Deck logo](saved_files/training_cards/runner-deck-mark.svg){fig-align="center" width="180"}
 
 To explore and use the cards in our own training, we prepared a web app called **Run Companion Deck**. It lets us browse the library, build training blocks, and organize them into a personal training plan while we continue developing the larger system behind it.
 
