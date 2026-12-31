@@ -218,10 +218,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The concept was to create a set of cards, a bit like Pokémon, Yu-Gi-Oh, or Cars cards, but built specifically for running. Each card would capture something practical about a training element, such as what to do, its strengths, what it does, when to use it, and who it is for. These would not be loose notes: I wanted them to follow a clear structure while still appearing as real cards in a clean and intuitive user experience. In my head, they could live inside an application and feel easy to browse, almost like a small training deck to choose from.</p>
 <p>The idea also appealed to me because training decisions can be mentally tiring. I usually know roughly where I am in a training period, but after a full day of work I do not always want to think too much about the next session. I wanted a quick tool that would reduce decision fatigue, make daily choices easier, and provide a few ready-made options. At the same time, it would educate us about training and help both newer and more experienced athletes think more clearly about training, effort, and purpose.</p>
 </section>
-<section id="the-specialized-endurance-coach" class="level3">
-<h3 class="anchored" data-anchor-id="the-specialized-endurance-coach">The specialized endurance coach</h3>
-<p>Throughout the project, we relied on a separate <strong>AI agent as our specialized endurance and trail-running coach</strong>. We gave it a clear role through a set of detailed prompts and treated it as a coach working alongside us. Whenever the project involved endurance knowledge, we used it to provide the specialist information: from deciding what a useful card should contain and how the cards should work together, to defining their purpose and filling them with content.</p>
-<p>In a way, we <strong>outsourced the endurance-specific knowledge</strong> to the coach while keeping responsibility for the idea, structure, infrastructure, and direction of the project. Its guidance was based on publications, established training systems, and common endurance-training principles, while we focused on turning that knowledge into a clear and usable system.</p>
+<section id="specialized-endurance-coaching-agents" class="level3">
+<h3 class="anchored" data-anchor-id="specialized-endurance-coaching-agents">Specialized endurance coaching agents</h3>
+<p>We wanted the card library to draw on several coaching approaches rather than follow just one. We therefore defined a set of coaching philosophy profiles, each describing a different approach to endurance training especially for running.</p>
+<p>For each coaching philosophy included in the project, we define an <strong>AI agent as a specialized endurance and trail-running coach</strong>, connected to the corresponding philosophy skill. We gave them clear roles through detailed instructions and treat them as coaches working alongside us. Whenever the project involves endurance knowledge, we use them to provide the specialist information: from deciding what a useful card should contain and how the cards should work together, to defining their purpose and filling them with content.</p>
+<p>In a way, we <strong>outsource the endurance-specific knowledge</strong> to the coaches while keeping responsibility for the idea, structure, infrastructure, and direction of the project. Their guidance draws on publications, established training systems, and common endurance-training principles, while we focus on turning that knowledge into a clear and usable system.</p>
 </section>
 <section id="training-cards-and-hierarchy" class="level3">
 <h3 class="anchored" data-anchor-id="training-cards-and-hierarchy">Training cards and hierarchy</h3>
@@ -392,9 +393,11 @@ CardReference
 <section id="coaching-philosophies" class="level3">
 <h3 class="anchored" data-anchor-id="coaching-philosophies">Coaching philosophies</h3>
 <p>The training cards classes gave us the shape of the cards and the next step is to actually build them. Before developing the cards, we created a separate layer for organizing the training knowledge inside them.</p>
-<p>Because we did not want to build the card library around one single <strong>coaching philosophy</strong>, we gave the already introduced AI coach a new task: with the guidance of our ideas, to research common endurance-training philosophies, suggest which approaches were worth including, and help us describe their main ideas. These profiles became a helper layer for the AI coach, giving it a clear background to work from while creating the card content.</p>
+<p>To prepare the coaching philosophy profiles, we used AI assistance to research common endurance-training approaches, suggest which were worth including, and describe their main ideas. Our own ideas and guidance helped shape that selection. We organized the findings into reusable philosophy skills, giving each specialist coach a clear training background and a documented reference for preparing and reviewing card content.</p>
+<p>The coaching agents use the <code>training-research</code> skill to guide this work: finding relevant sources, checking what they actually support, and recording the findings and their limitations. This helps us distinguish published coaching principles from our own interpretation and identify material that still needs reviewing.</p>
 <p>The philosophy profiles are built on top of a shared coaching foundation that contains the general principles we wanted to keep consistent across the project, while each profile adds the ideas and priorities of a particular coaching approach.</p>
 <p>Each <strong>philosophy profile</strong> captures the main ideas of one coaching approach and gives us a consistent reference for working with it. The <code>philosophy_profile_ids</code> field on each card lets us record which philosophy profiles are connected to a card.</p>
+<p>The profiles are our structured interpretations of published material, not official material from or endorsements by the named coaching systems.</p>
 <p>The profiles currently included are:</p>
 <ul class="coaching-philosophy-list">
 <li>
@@ -419,20 +422,26 @@ CardReference
 <span><em>Lydiard</em> - <img src="saved_files/training_cards/lydiard.ico" alt="Lydiard Foundation logo"> <a href="https://www.lydiardfoundation.org/" target="_blank">Lydiard Foundation</a></span>
 </li>
 </ul>
-<p>To keep the philosophy profiles easy to read, compare, and maintain, we gave every profile the same three-file structure. - <code>summary.md</code> gives a short overview of the philosophy and its main ideas - <code>philosophy.md</code> contains the more detailed interpretation of the approach - <code>sources.md</code> records the publications, websites, and other material used to prepare the profile, together with other relevant notes</p>
-<pre class="text"><code>coaching/
-├── coaching_foundation.md
-└── philosophies/
-    ├── mainstream_endurance/
-    │   ├── summary.md
-    │   ├── philosophy.md
-    │   └── sources.md
-    ├── cts/
-    │   ├── summary.md
-    │   ├── philosophy.md
-    │   └── sources.md
-    └── ...</code></pre>
-<p>This structure gives us a repeatable template for adding new coaching philosophies later. We can create a new profile folder, follow the same three-file layout, collect and organize the relevant material, and include the profile. This keeps the system easy to extend as we discover other approaches worth exploring.</p>
+<p>To keep the philosophy profiles easy to read, compare, and maintain, each philosophy skill follows the same structure. Its <code>SKILL.md</code> gives the agent a short entry point of when and how to apply the philosophy, while the three files under <code>references/</code> hold the supporting material. - <code>references/summary.md</code> gives a short overview of the philosophy, its main ideas, and review status - <code>references/philosophy.md</code> contains the more detailed interpretation of the approach - <code>references/sources.md</code> records the supporting material, interpretation limits, and outstanding source reviews</p>
+<pre class="text"><code>.agents/skills/coaching-philosophies/
+├── references/
+│   ├── coaching_foundation.md
+│   └── card_philosophy_inventory.md
+├── mainstream-endurance/
+│   ├── SKILL.md
+│   └── references/
+│       ├── summary.md
+│       ├── philosophy.md
+│       └── sources.md
+├── cts/
+│   ├── SKILL.md
+│   └── references/
+│       ├── summary.md
+│       ├── philosophy.md
+│       └── sources.md
+└── ...</code></pre>
+<p>The shared coaching guidance in <code>.agents/skills/coaching-philosophies/references/coaching_foundation.md</code> applies to every coach and card, regardless of philosophy. It covers how to consider the athlete’s circumstances, explain training choices, respect recovery and safety, account for terrain, and acknowledge uncertainty.</p>
+<p>This structure gives us a repeatable template for adding new coaching philosophies later. We can create a new skill folder, follow the same layout, collect and organize the relevant material, and review the profile before including it. This keeps the system easy to extend as we discover other approaches worth exploring.</p>
 </section>
 <section id="building-the-card-library" class="level3">
 <h3 class="anchored" data-anchor-id="building-the-card-library">Building the card library</h3>
@@ -440,7 +449,7 @@ CardReference
 <p>Mezzo cards were created in the context of their Macro phases, Micro cards were developed for the focus of their Mezzo blocks, and Session cards were selected and shaped to support the weekly structure. Session cards were therefore treated as reusable training concepts, rather than as isolated workouts written for only one specific day.</p>
 <section id="the-card-building-process" class="level4">
 <h4 class="anchored" data-anchor-id="the-card-building-process">The card-building process</h4>
-<p>We first defined <strong>how the process should work</strong>: how to move through the card levels, compare the philosophy profiles, and decide when a new card was justified. The AI coach then worked through the profiles and prepared the training content for the cards according to that process. We stayed involved throughout by reviewing the suggestions, guiding the next steps, and adjusting the direction whenever needed.</p>
+<p>We first defined <strong>how the process should work</strong>: how to move through the card levels, compare the philosophy profiles, and decide when a new card was justified. The relevant coaching agent applies its philosophy skill and the shared workflows to prepare or review the card content. We stay involved throughout by reviewing the suggestions, guiding the next steps, and adjusting the direction whenever needed.</p>
 <p>The same <strong>review cycle</strong> was repeated at every level of the hierarchy:</p>
 <ol type="1">
 <li>We first developed the mainstream endurance cards as a shared baseline for that level.</li>
@@ -450,6 +459,14 @@ CardReference
 <li>We repeated this process for every philosophy profile at the same level. Once the level was complete, we moved to the next one and repeated the cycle again.</li>
 </ol>
 <p>This gave every card level its own mainstream baseline, philosophy review, and final check, while keeping the library from filling up with unnecessary duplicates. The mainstream cards acted as comparison anchors and gave us a common starting point for each level of the hierarchy. For every philosophy, we could ask whether it supported an existing card, changed it meaningfully, or introduced an idea that was not represented at all.</p>
+<p>The recurring card tasks are defined as <strong>shared skills</strong> that any of the philosophy coaches can use:</p>
+<ul>
+<li><code>training-research</code> guides the philosophy research described above</li>
+<li><code>card-authoring</code> guides card proposals, creation, and revisions using the existing standards</li>
+<li><code>card-review</code> checks individual cards, with separate review guidance for each planning level</li>
+<li><code>pathway-review</code> checks how cards work together, including progression, weekly session choices, and reuse</li>
+</ul>
+<p>The philosophy skill supplies the coaching perspective, while the shared skill supplies the workflow for the task. For example, the CTS coach can use the CTS skill together with <code>card-review</code> to assess one card, or with <code>pathway-review</code> to assess a connected training sequence. We do not need a separate agent for each task.</p>
 </section>
 <section id="connecting-and-reusing-cards" class="level4">
 <h4 class="anchored" data-anchor-id="connecting-and-reusing-cards">Connecting and reusing cards</h4>
@@ -681,6 +698,7 @@ Prepare the card data and build the web interface
         ↓
 Publish the updated interface</code></pre>
 <p>Before the changes are uploaded, the validation tools check the card schemas, references, reuse mappings, manifest, and library index. The upload scripts we prepared then rebuild the bundle and supporting metadata before uploading the updated files back to the cloud. The upload scripts can publish the complete library or update only one card level while leaving the other card files unchanged.</p>
+<p>The library engineer follows the <code>library-sync</code> skill for this work. It defines how to prepare and validate changes, select the appropriate upload operation, and verify the result after publication.</p>
 </section>
 </section>
 <section id="project-structure" class="level3">
@@ -688,21 +706,35 @@ Publish the updated interface</code></pre>
 <p>Since the project combines coaching knowledge, structured card data, cloud workflows, and a user interface, we wanted to keep its structure clear. This makes the project easier to understand, maintain, and extend.</p>
 <p>The sketch below shows the main parts of the system and how they are separated.</p>
 <pre class="text"><code>Trail-Running-Training-Cards/
+├── AGENTS.md                         # Project rules and role coordination
+├── .codex/agents/                    # Agent role definitions
+│   ├── coaching-philosophies/        # One specialist coach per philosophy
+│   │   ├── mainstream_endurance_coach.toml
+│   │   ├── cts_coach.toml
+│   │   └── ...
+│   ├── app-development/              # Frontend and backend developers
+│   │   ├── frontend_developer.toml   # Interface, UX, and browser behavior
+│   │   └── backend_developer.toml    # Python domain logic and app-data contracts
+│   └── library_engineer.toml         # Library preparation and synchronization
+├── .agents/skills/                   # Reusable workflows and references
+│   ├── coaching-philosophies/        # Philosophy skills and their source material
+│   │   ├── references/               # Shared coaching guidance
+│   │   │   ├── coaching_foundation.md
+│   │   │   └── card_philosophy_inventory.md
+│   │   ├── mainstream-endurance/
+│   │   ├── cts/
+│   │   └── ...
+│   ├── training-research/            # Research and source verification
+│   ├── card-authoring/               # Card proposals, creation, and revision
+│   │   └── references/
+│   ├── card-review/                  # Individual-card review
+│   ├── pathway-review/               # Connected-card and reuse review
+│   ├── library-sync/                 # Cache, validation, and cloud transfers
+│   │   └── references/
+│   └── app-development/
+│       ├── frontend-development/     # Interface, interaction, and browser behavior
+│       └── backend-development/      # Python domain logic and app-data contracts
 ├── .github/                          # GitHub actions
-├── coaching/                         # Coaching knowledge and card guidance
-│   ├── coaching_foundation.md        # Shared training principles
-│   ├── card_hierarchy.md             # Planning hierarchy
-│   ├── card_authoring_guidance.md    # Guidance for preparing cards
-│   └── philosophies/                 # Separate coaching approaches
-│       ├── mainstream_endurance/
-│       │   ├── summary.md
-│       │   ├── philosophy.md
-│       │   └── sources.md
-│       ├── cts/
-│       │   ├── summary.md
-│       │   ├── philosophy.md
-│       │   └── sources.md
-│       └── ...
 ├── training_cards/                   # Card schemas and data workflows
 │   ├── schemas/                      # Card classes and supporting types
 │   │   ├── base.py                   # Shared card structure
@@ -732,10 +764,17 @@ This sketch shows the project structure when this post was written. It may chang
 </section>
 <section id="ai-assisted-development" class="level3">
 <h3 class="anchored" data-anchor-id="ai-assisted-development">AI-assisted development</h3>
-<p><strong>AI assistance</strong> supported the project throughout. It also became a kind of experiment and learning exercise for me: I explored an increasingly common way of working, but one I had not used (and favored) much before. Could we build a complete system without writing a single line of code ourselves?</p>
-<p>This was far from a hands-off process. I had to define the agents’ roles, prepare the prompts, provide context, review the outputs, correct mistakes, and redirect the work whenever it moved away from the intended direction. A large part of our contribution was orchestrating the process and making sure that the different pieces stayed consistent. This was also particularly demanding because I tend to approach projects with a perfectionist level of attention to detail. Small inconsistencies matter to me, so I kept reviewing and refining the result.</p>
-<p><strong>I remained responsible for</strong>: - the original card idea and purpose of the project - the project structure and card hierarchy - the schema and data-organization decisions - the prompts, boundaries, and workflow - the visual direction of the interface - reviewing, correcting, and approving the results</p>
-<p>We divided the work into clearly defined roles: - <strong>Specialized endurance coach</strong>: prepared the training knowledge, philosophy profiles, and card content - <strong>Technical agents</strong>: helped implement the schemas, validation, storage, reuse logic, and cloud workflows - <strong>Application-focused agents</strong>: helped build the current interface based on our requirements, visual ideas, and corrections</p>
+<p><strong>AI assistance</strong> supported the project throughout. It also became a kind of experiment and learning exercise for me: I explored an increasingly common way of working, but one I had not used much or particularly favored before. Could we build a complete system without writing a single line of code ourselves?</p>
+<p>This was far from a hands-off process. I had to define the agents’ roles, prepare the skills and instructions, provide context for each task, review the outputs, correct mistakes, and redirect the work whenever it moved away from the intended direction. A large part of my contribution was orchestrating the process and making sure that the different pieces stayed consistent. This was also particularly demanding because I tend to approach projects with a perfectionist level of attention to detail. Small inconsistencies matter to me, so I kept reviewing and refining the result.</p>
+<p><strong>I remained responsible for</strong>: - the original card idea and purpose of the project - the project structure and card hierarchy - the schema and data-organization decisions - the agents’ roles, skills, and instructions - the working boundaries and development workflow - the visual direction of the interface - reviewing, correcting, and approving the results</p>
+<p>The work is divided into agent roles, with definitions under <code>.codex/agents/</code> and reusable skills under <code>.agents/skills/</code>:</p>
+<ul>
+<li><strong>Philosophy coaches</strong>: interpret the training approaches, research sources, prepare cards, and review coaching content using their philosophy and the shared card-work skills</li>
+<li><strong>Backend developer</strong>: handles Python schemas, validation, hierarchy, reuse, and generated app data through the <code>backend-development</code> skill</li>
+<li><strong>Frontend developer</strong>: handles interface design, interactions, accessibility, and browser behavior through the <code>frontend-development</code> skill</li>
+<li><strong>Library engineer</strong>: prepares and validates the working library, performs authorized cloud transfers, and verifies the uploaded result through the <code>library-sync</code> skill</li>
+</ul>
+<p>The main agent coordinates these assignments and shared-file changes, while we keep responsibility for the direction and final decisions.</p>
 </section>
 <section id="run-companion-deck-1" class="level3">
 <h3 class="anchored" data-anchor-id="run-companion-deck-1">Run Companion Deck</h3>
